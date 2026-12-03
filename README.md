@@ -73,7 +73,7 @@ One model, and it is the entire configuration surface.
 - **`webAuthToken`** — the Web Admin credential, unset until the action creates it.
 - **`bunkerRelays` / `frostRelays`** — the two relay lists.
 - **`frostGroup`** — an optional explicit group; left empty, the application resolves it from the imported share.
-- **`keySpend`** — the Bitcoin spending policy, or `null` to refuse every unattended spend. Set only as a whole, because the application refuses to start on a partial one, and checked against the same schema when the action saves it.
+- **`keySpend`** — the Bitcoin spending policy, or `null` to refuse unattended key-path spends. The action validates the whole policy against the store schema before saving.
 
 Everything is read reactively, so any change restarts the co-signer onto it.
 
@@ -129,8 +129,8 @@ Generates the Web Admin credential and shows it once. Run it when its task appea
 The two relay lists and the optional group.
 
 - **What it changes:** those fields in the store.
-- **Cost:** the service restarts and reconnects to the new relays.
-- **Repeat safety:** idempotent.
+- **Cost:** changing the settings restarts the running service and reconnects it to the relays.
+- **Repeat safety:** saving unchanged settings does not restart Keep.
 - **The form enforces at least one relay per list**, and caps both the count and each URL's length to upstream's limits.
 - **Leave the group empty unless you hold shares for more than one.** Empty means "resolve it from the imported share", which is right for the ordinary single-group case.
 
@@ -140,12 +140,12 @@ Whether the co-signer approves key-path spends of the group's Bitcoin without as
 
 - **Off** (the default) refuses every such spend.
 - **On, within limits** takes the addresses a spend may pay, the most one spend may send out of the group, the most it may pay in fees, and the most all approved spends may send out over any rolling 24 hours. All four are required together.
-- **Wallet Descriptor** is required. Paste the External (receive) line of `keep wallet show --group <npub>`. The form accepts only a public `tr(xpub.../0/*)` descriptor, and the application refuses one for any other group's key, so the policy covers only the group it was written for: if the served group is switched in the Web Admin, the service refuses to start rather than apply these limits to the other group, and the Web Admin goes down with it. The same happens if the served share is deleted and another group is served. To recover, run this action and turn the policy Off or paste the served group's descriptor, then switch back in the Web Admin if you want. A group whose wallet has a recovery tier has a script-tree descriptor, which the application does not accept here, so such a group cannot use this policy. Change to the wallet's own first 1000 change addresses is recognized and not counted against the limits.
+- **Wallet Descriptor** is required. Copy the value after `External (receive):` from `keep wallet show --group <npub>`. Keep accepts a public key-only `tr(xpub.../0/*)` descriptor for the served group. Wallets with a recovery script tree cannot use this policy. Recognized change to the first 1,000 addresses on the wallet's change branch does not count toward the limits.
 - **What it changes:** `keySpend` in the store, passed to the application as `KEEP_FROST_KEY_SPEND_*`.
-- **Cost:** the service restarts, which empties the 24-hour total.
-- **Repeat safety:** idempotent.
+- **Cost:** changing the policy restarts the running service and empties the 24-hour total.
+- **Repeat safety:** saving an unchanged policy does not restart Keep or reset its 24-hour total.
 - **The kill switch still applies.** With co-signing off in the Web Admin, every spend is refused whatever the policy says.
-- **Once a share is imported, a policy the application refuses stops the service from starting**, for example an address that does not parse or a descriptor for another group. The reason is in the service logs. Fix it here or turn the policy off.
+- **An invalid policy stops signing, not the Web Admin.** An invalid address or a descriptor for another group leaves the co-signer offline with the reason in the Web Admin. If switching the served group caused the error, switch back there or set the new group's descriptor in this action. Turning the policy Off also clears the policy error.
 
 ## Tasks
 
@@ -161,13 +161,12 @@ It is re-evaluated on every init rather than raised once at install, so clearing
 
 ## Health Checks
 
-One check, on the only daemon.
+| Check              | Displayed as      | Method                         |
+| ------------------ | ----------------- | ------------------------------ |
+| `primary`          | Web Admin         | Port 8080 is listening         |
+| `cosigner-startup` | Co-signer startup | HTTP status from `/api/health` |
 
-| Check     | Displayed as | Method                 |
-| --------- | ------------ | ---------------------- |
-| `primary` | "Web Admin"  | Port 8080 is listening |
-
-It reports that the admin interface is serving. **It says nothing about the things that actually matter here** — whether a share has been imported, whether the bunker is reachable on its relays, or whether signing rounds are completing. Those are visible in the admin interface, and a green check with no imported share is the normal state of a fresh install.
+The second check reports a co-signer startup failure without taking down the Web Admin. Setup mode passes both checks without a share. Neither check reports whether peers are reachable, the kill switch permits signing, or signing rounds are completing.
 
 ## Backups and Restore
 
@@ -189,7 +188,7 @@ A restored instance comes back with its share, its relays, its Web Admin credent
 6. **The vault password is never shown and never rotated**, deliberately — rotating it would orphan the vault.
 7. **The admin interface is a bearer token, with a cosmetic username.**
 8. **Relay certificate keys are pinned on first use, and nothing here clears a pin.** Keep records each `wss` relay's SPKI hash in `cert-pins.json` in the vault directory (`/data/vault`, so it is backed up and restored) and refuses a relay whose key later differs. With a FROST share configured, startup checks both relay sets. An unreachable relay is retried in the background every 60 seconds; a pin mismatch excludes that relay while the others keep working. Startup still needs at least one relay in each set to pass the check. When the co-signer cannot start because of a pin or a corrupt pin file, the Web Admin stays up and shows the failure while nothing signs. When every relay of a set is only unreachable, the service exits and StartOS restarts it to try again. When the co-signer starts, startup pin rejections and pin rejections on running FROST connections appear in the Web Admin's signing log. `KEEP_STRICT_CERT_PINNING` is unset: a relay without a recorded pin is trusted on first use; enabling strict mode outside this package additionally refuses an unpinned or cleartext relay at startup. Remove or replace a failed relay in **Configure**; update the other group members too when changing FROST relays. Removing a pin from `cert-pins.json` takes shell access to the volume.
-9. **The Bitcoin spending policy's 24-hour total is held in memory.** Every restart, including one from saving any action here, starts it empty, so the daily limit bounds spending between restarts rather than per calendar day. Change past a wallet's first 1000 change addresses is not recognized, so such a spend is refused.
+9. **The Bitcoin spending policy's 24-hour total is held in memory.** Every restart starts the rolling window empty. Change past the wallet's first 1,000 change addresses must be allowlisted and counts toward the spending limits.
 
 ---
 
@@ -231,4 +230,5 @@ tasks:
   - { action: set-web-admin-password, severity: critical } # reactive
 health_checks:
   - primary # displayed "Web Admin"; observes the interface only
+  - cosigner-startup # displays a co-signer startup error without gating the Web Admin
 ```

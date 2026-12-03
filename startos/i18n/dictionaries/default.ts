@@ -6,6 +6,8 @@ const dict = {
   'Web Admin': 1,
   'The Keep admin UI is ready': 2,
   'The Keep admin UI is not responding': 3,
+  'Co-signer startup': 44,
+  'Check the Keep Web Admin for the startup error.': 45,
 
   // interfaces.ts
   'Import your FROST share, view the bunker connection, and watch signing activity': 4,
@@ -20,7 +22,6 @@ const dict = {
   'Group (npub)': 11,
   'Optional: the FROST group to co-sign for. Leave blank to auto-detect from the imported share.': 12,
   'Configuration saved': 13,
-  'The service is restarting with the new settings.': 14,
   'Must be a wss:// relay URL with no spaces, e.g. wss://relay.example.com': 22,
 
   // actions/setWebAdminPassword.ts
@@ -46,8 +47,8 @@ const dict = {
   'Most Per 24 Hours': 31,
   'The most the spends this co-signer approves may send out over any rolling 24 hours. It is held in memory and starts empty whenever Keep restarts.': 32,
   'Wallet Descriptor': 33,
-  "The group wallet's receive descriptor, exactly as the External line of the Keep CLI's wallet show prints it. Keep refuses it for any other group, which ties this policy to the group it was written for, and change to the wallet's own change addresses is not counted against the limits.": 34,
-  'Must be a public tr(xpub.../0/*) descriptor, the External line of wallet show': 35,
+  "Copy the descriptor value after External (receive) in the Keep CLI's wallet show output. It must belong to the group Keep is serving. Recognized change does not count toward the limits.": 34,
+  'Must be a public tr(xpub.../0/*) descriptor': 35,
   'Unattended Bitcoin Spends': 37,
   "Whether this co-signer approves key-path spends of the group's Bitcoin without asking, within the limits you set. Off refuses every such spend.": 38,
   Off: 39,

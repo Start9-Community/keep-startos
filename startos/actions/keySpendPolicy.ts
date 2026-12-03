@@ -64,18 +64,14 @@ const onSpec = InputSpec.of({
   changeDescriptor: Value.text({
     name: i18n('Wallet Descriptor'),
     description: i18n(
-      "The group wallet's receive descriptor, exactly as the External line of the Keep CLI's wallet show prints it. Keep refuses it for any other group, which ties this policy to the group it was written for, and change to the wallet's own change addresses is not counted against the limits.",
+      "Copy the descriptor value after External (receive) in the Keep CLI's wallet show output. It must belong to the group Keep is serving. Recognized change does not count toward the limits.",
     ),
     required: true,
     default: null,
     patterns: [
       {
-        // The only shape keep-web accepts, so nothing else, a private key
-        // in particular, is ever stored.
         regex: descriptorPattern,
-        description: i18n(
-          'Must be a public tr(xpub.../0/*) descriptor, the External line of wallet show',
-        ),
+        description: i18n('Must be a public tr(xpub.../0/*) descriptor'),
       },
     ],
     placeholder: "tr([fingerprint/86'/0'/0']xpub.../0/*)",
@@ -123,15 +119,13 @@ export const keySpendPolicy = sdk.Action.withInput(
   },
   async ({ effects, input }) => {
     const p = input.policy
-    // The SDK checks only that a number is a number, so input sent around the
-    // form could otherwise fail the store schema and silently save Off.
+    // Invalid action input must not silently turn a policy Off.
     const keySpend = p.selection === 'on' ? keySpendSchema.parse(p.value) : null
     await storeJson.merge(effects, { keySpend })
-    await effects.restart()
     return {
-      version: '1' as const,
+      version: '1',
       title: i18n('Configuration saved'),
-      message: i18n('The service is restarting with the new settings.'),
+      message: null,
       result: null,
     }
   },

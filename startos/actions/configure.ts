@@ -88,11 +88,10 @@ export const configure = sdk.Action.withInput(
       frostRelays: input.frostRelays,
       frostGroup: input.frostGroup ?? '',
     })
-    await effects.restart()
     return {
-      version: '1' as const,
+      version: '1',
       title: i18n('Configuration saved'),
-      message: i18n('The service is restarting with the new settings.'),
+      message: null,
       result: null,
     }
   },

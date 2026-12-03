@@ -1,0 +1,1 @@
+- `0001-keep-web-admin-available-on-invalid-spending-policy.patch`: Route rejected Bitcoin spending policies to keep-web's existing report-only failed mode. Remove once the upstream pin keeps the Web Admin available on policy errors while refusing to sign.
