@@ -39,6 +39,18 @@ export const main = sdk.setupMain(async ({ effects }) => {
   if (store.webAuthToken) env.KEEP_WEB_AUTH_TOKEN = store.webAuthToken
   // Optional explicit group; otherwise keep-web auto-resolves from the share.
   if (store.frostGroup) env.KEEP_FROST_GROUP = store.frostGroup
+  // Without these keep-web refuses every key-path spend. The descriptor is
+  // required: keep-web refuses one for another group's key, so a switch of
+  // the served group cannot carry this policy over to it.
+  if (store.keySpend) {
+    env.KEEP_FROST_KEY_SPEND_TO = store.keySpend.to.join(',')
+    env.KEEP_FROST_KEY_SPEND_MAX_SATS = String(store.keySpend.maxSats)
+    env.KEEP_FROST_KEY_SPEND_MAX_FEE_SATS = String(store.keySpend.maxFeeSats)
+    env.KEEP_FROST_KEY_SPEND_MAX_DAILY_SATS = String(
+      store.keySpend.maxDailySats,
+    )
+    env.KEEP_FROST_KEY_SPEND_CHANGE_DESCRIPTOR = store.keySpend.changeDescriptor
+  }
 
   const subcontainer = sdk.SubContainer.of(
     effects,
