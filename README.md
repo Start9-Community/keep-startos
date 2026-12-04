@@ -73,6 +73,7 @@ One model, and it is the entire configuration surface.
 - **`webAuthToken`** — the Web Admin credential, unset until the action creates it.
 - **`bunkerRelays` / `frostRelays`** — the two relay lists.
 - **`frostGroup`** — an optional explicit group; left empty, the application resolves it from the imported share.
+- **`keySpend`** — the Bitcoin spending policy, or `null` to refuse unattended key-path spends. The action validates the whole policy against the store schema before saving.
 
 Everything is read reactively, so any change restarts the co-signer onto it.
 
@@ -112,7 +113,7 @@ After that the sequence is:
 
 ## Actions
 
-Two actions.
+Three actions.
 
 ### Set Web Admin Password
 
@@ -128,10 +129,23 @@ Generates the Web Admin credential and shows it once. Run it when its task appea
 The two relay lists and the optional group.
 
 - **What it changes:** those fields in the store.
-- **Cost:** the service restarts and reconnects to the new relays.
-- **Repeat safety:** idempotent.
+- **Cost:** changing the settings restarts the running service and reconnects it to the relays.
+- **Repeat safety:** saving unchanged settings does not restart Keep.
 - **The form enforces at least one relay per list**, and caps both the count and each URL's length to upstream's limits.
 - **Leave the group empty unless you hold shares for more than one.** Empty means "resolve it from the imported share", which is right for the ordinary single-group case.
+
+### Bitcoin Spending Policy
+
+Whether the co-signer approves key-path spends of the group's Bitcoin without asking. This is what lets this server be the second signer for a Bitcoin Knots or Core wallet that spends through `keep signer`.
+
+- **Off** (the default) refuses every such spend.
+- **On, within limits** takes the addresses a spend may pay, the most one spend may send out of the group, the most it may pay in fees, and the most all approved spends may send out over any rolling 24 hours. All four are required together.
+- **Wallet Descriptor** is required. Copy the value after `External (receive):` from `keep wallet show --group <npub>`. Keep accepts a public key-only `tr(xpub.../0/*)` descriptor for the served group. Wallets with a recovery script tree cannot use this policy. Recognized change to the first 1,000 addresses on the wallet's change branch does not count toward the limits.
+- **What it changes:** `keySpend` in the store, passed to the application as `KEEP_FROST_KEY_SPEND_*`.
+- **Cost:** changing the policy restarts the running service and empties the 24-hour total.
+- **Repeat safety:** saving an unchanged policy does not restart Keep or reset its 24-hour total.
+- **The kill switch still applies.** With co-signing off in the Web Admin, every spend is refused whatever the policy says.
+- **An invalid policy stops signing, not the Web Admin.** An invalid address or a descriptor for another group leaves the co-signer offline with the reason in the Web Admin. If switching the served group caused the error, switch back there or set the new group's descriptor in this action. Turning the policy Off also clears the policy error.
 
 ## Tasks
 
@@ -147,13 +161,12 @@ It is re-evaluated on every init rather than raised once at install, so clearing
 
 ## Health Checks
 
-One check, on the only daemon.
+| Check              | Displayed as      | Method                         |
+| ------------------ | ----------------- | ------------------------------ |
+| `primary`          | Web Admin         | Port 8080 is listening         |
+| `cosigner-startup` | Co-signer startup | HTTP status from `/api/health` |
 
-| Check     | Displayed as | Method                 |
-| --------- | ------------ | ---------------------- |
-| `primary` | "Web Admin"  | Port 8080 is listening |
-
-It reports that the admin interface is serving. **It says nothing about the things that actually matter here** — whether a share has been imported, whether the bunker is reachable on its relays, or whether signing rounds are completing. Those are visible in the admin interface, and a green check with no imported share is the normal state of a fresh install.
+The second check reports a co-signer startup failure without taking down the Web Admin. Setup mode passes both checks without a share. Neither check reports whether peers are reachable, the kill switch permits signing, or signing rounds are completing.
 
 ## Backups and Restore
 
@@ -161,7 +174,7 @@ The `main` volume is copied wholesale — `sdk.Backups.ofVolumes('main')`. That 
 
 **So the backup is equivalent to the share it protects.** Encryption at rest guards the file on disk, not the backup, because both halves travel together — which is what makes a restore work at all, and what makes the backup as sensitive as the key material itself.
 
-A restored instance comes back with its share, its relays, and its Web Admin credential, and rejoins signing rounds without re-importing anything. The vault password is **not** regenerated on restore, which is the whole reason it is generated only at install.
+A restored instance comes back with its share, its relays, its Web Admin credential and its Bitcoin spending policy as they were at backup time, and rejoins signing rounds without re-importing anything. The vault password is **not** regenerated on restore, which is the whole reason it is generated only at install.
 
 **A share is one of several by design.** Losing this one does not lose the group's key, provided the threshold can still be met from the other holders — that is the point of FROST, and it is the fallback if this backup is ever lost.
 
@@ -174,7 +187,8 @@ A restored instance comes back with its share, its relays, and its Web Admin cre
 5. **The health check does not observe signing.** A green service can be entirely idle or unable to reach its peers.
 6. **The vault password is never shown and never rotated**, deliberately — rotating it would orphan the vault.
 7. **The admin interface is a bearer token, with a cosmetic username.**
-8. **Relay certificate keys are pinned on first use, and nothing here clears a pin.** Keep records each `wss` relay's SPKI hash in `cert-pins.json` in the vault directory (`/data/vault`, so it is backed up and restored) and refuses a relay whose key later differs. With a FROST share configured, startup checks both relay sets. An unreachable relay is retried in the background every 60 seconds; a pin mismatch excludes that relay while the others keep working. Startup still needs at least one relay in each set to pass the check. A corrupt pin file also prevents startup. When startup fails, inspect the service logs in StartOS rather than the unavailable Web Admin. When the co-signer starts, startup pin rejections and pin rejections on running FROST connections appear in the Web Admin's signing log. `KEEP_STRICT_CERT_PINNING` is unset: a relay without a recorded pin is trusted on first use; enabling strict mode outside this package additionally refuses an unpinned or cleartext relay at startup. Remove or replace a failed relay in **Configure**; update the other group members too when changing FROST relays. Removing a pin from `cert-pins.json` takes shell access to the volume.
+8. **Relay certificate keys are pinned on first use, and nothing here clears a pin.** Keep records each `wss` relay's SPKI hash in `cert-pins.json` in the vault directory (`/data/vault`, so it is backed up and restored) and refuses a relay whose key later differs. With a FROST share configured, startup checks both relay sets. An unreachable relay is retried in the background every 60 seconds; a pin mismatch excludes that relay while the others keep working. Startup still needs at least one relay in each set to pass the check. When the co-signer cannot start because of a pin or a corrupt pin file, the Web Admin stays up and shows the failure while nothing signs. When every relay of a set is only unreachable, the service exits and StartOS restarts it to try again. When the co-signer starts, startup pin rejections and pin rejections on running FROST connections appear in the Web Admin's signing log. `KEEP_STRICT_CERT_PINNING` is unset: a relay without a recorded pin is trusted on first use; enabling strict mode outside this package additionally refuses an unpinned or cleartext relay at startup. Remove or replace a failed relay in **Configure**; update the other group members too when changing FROST relays. Removing a pin from `cert-pins.json` takes shell access to the volume.
+9. **The Bitcoin spending policy's 24-hour total is held in memory.** Every restart starts the rolling window empty. Change past the wallet's first 1,000 change addresses must be allowlisted and counts toward the spending limits.
 
 ---
 
@@ -200,14 +214,21 @@ startos_managed_env_vars:
   - KEEP_FROST_RELAY
   - KEEP_WEB_AUTH_TOKEN # only once the action has set one
   - KEEP_FROST_GROUP # only when explicitly set
+  - KEEP_FROST_KEY_SPEND_TO # this and the three caps only when the spending policy is on
+  - KEEP_FROST_KEY_SPEND_MAX_SATS
+  - KEEP_FROST_KEY_SPEND_MAX_FEE_SATS
+  - KEEP_FROST_KEY_SPEND_MAX_DAILY_SATS
+  - KEEP_FROST_KEY_SPEND_CHANGE_DESCRIPTOR
 dependencies: []
 interfaces:
   ui: { type: ui, port: 8080 } # Nostr clients reach the bunker over relays, not here
 actions:
   - configure
+  - key-spend-policy
   - set-web-admin-password
 tasks:
   - { action: set-web-admin-password, severity: critical } # reactive
 health_checks:
   - primary # displayed "Web Admin"; observes the interface only
+  - cosigner-startup # displays a co-signer startup error without gating the Web Admin
 ```

@@ -1,98 +1,73 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
 
 export const current = VersionInfo.of({
-  version: '0.14.1:0',
+  version: '0.15.0:0',
   releaseNotes: {
-    en_US: `Updated Keep to 0.14.1.
+    en_US: `Updated Keep to 0.15.0.
 
-**Security**
+**New**
 
-- Fixes a FROST signing-nonce flaw that could expose the key share when a randomness source repeats its output.
-- Keep remembers each relay's certificate key on first use and refuses that relay if the key changes. Other usable relays keep working. StartOS cannot clear a remembered key; remove or replace a refused relay in Configure, updating the other group members too when changing FROST relays.
-- An interrupted revoke of a NIP-46 client no longer restores its permissions on the next start. FROST signing permissions are checked again after a signing round.
-- Tightens relay URL checks and adds security headers to the Web Admin.
+- A **Bitcoin Spending Policy** action lets this co-signer approve key-path spends of your group's Bitcoin without asking, to addresses you list and within per-spend, fee and 24-hour limits. With it, this server can be the second signer for a Bitcoin Knots or Core wallet that spends through the new \`keep signer\` command. It is off by default, which refuses every such spend, and the kill switch still applies.
 
 **Changes**
 
-- A signing round stays open while another member's owner decides on their phone.
-- An unreachable relay at startup is retried in the background instead of stopping the service when other usable relays remain. With a share configured, startup still needs a usable relay in each of the FROST and bunker lists. An unreadable certificate-pin file also prevents startup. If the Web Admin cannot open, check the service logs in StartOS.
-- NIP-46 requests from different clients can run concurrently.
+- When the co-signer cannot start because of a relay certificate pin, the Web Admin stays up and shows why, and nothing signs. When the relays are only unreachable at startup, Keep restarts to try again.
 
-No new vault migration; members on 0.10.0 and later still sign together.
+No vault migration.
 
-Full release notes: [0.12.3](https://github.com/privkeyio/keep/releases/tag/v0.12.3), [0.13.0](https://github.com/privkeyio/keep/releases/tag/v0.13.0), [0.13.1](https://github.com/privkeyio/keep/releases/tag/v0.13.1), [0.13.2](https://github.com/privkeyio/keep/releases/tag/v0.13.2), [0.13.3](https://github.com/privkeyio/keep/releases/tag/v0.13.3), [0.14.0](https://github.com/privkeyio/keep/releases/tag/v0.14.0), [0.14.1](https://github.com/privkeyio/keep/releases/tag/v0.14.1)`,
-    es_ES: `Actualiza Keep a 0.14.1.
+Full release notes: [0.15.0](https://github.com/privkeyio/keep/releases/tag/v0.15.0)`,
+    es_ES: `Actualiza Keep a 0.15.0.
 
-**Seguridad**
+**Novedades**
 
-- Corrige un fallo en los nonces de firma FROST que podía exponer la parte de la clave si una fuente de aleatoriedad repetía su salida.
-- Keep recuerda la clave del certificado de cada relay al conectarse por primera vez y lo rechaza si la clave cambia. Los demás relays utilizables siguen funcionando. StartOS no puede borrar una clave recordada; elimina o sustituye el relay rechazado en Configure y actualiza también los otros miembros del grupo si cambias los relays FROST.
-- Una revocación interrumpida de un cliente NIP-46 ya no restaura sus permisos en el siguiente inicio. Los permisos de firma FROST se comprueban de nuevo después de una ronda de firma.
-- Refuerza la validación de las URL de los relays y añade cabeceras de seguridad a la Web Admin.
+- Una acción **Política de gasto de Bitcoin** permite que este firmante conjunto apruebe sin preguntar gastos por ruta de clave de los bitcoins de tu grupo, a direcciones de tu lista y dentro de límites por gasto, de comisión y de 24 horas. Con ella, este servidor puede ser el segundo firmante de una cartera de Bitcoin Knots o Core que gasta mediante el nuevo comando \`keep signer\`. Viene desactivada, lo que rechaza todos esos gastos, y el interruptor de emergencia sigue aplicándose.
 
 **Cambios**
 
-- Una ronda de firma permanece abierta mientras el propietario de otro miembro decide en su teléfono.
-- Un relay inaccesible al inicio se vuelve a comprobar en segundo plano en lugar de detener el servicio si quedan otros relays utilizables. Con una parte de clave configurada, el inicio sigue necesitando un relay utilizable en cada lista, FROST y bunker. Un archivo de claves de certificado ilegible también impide el inicio. Si la Web Admin no se abre, consulta los registros del servicio en StartOS.
-- Las solicitudes NIP-46 de distintos clientes pueden ejecutarse simultáneamente.
+- Si el firmante conjunto no puede iniciarse por la clave de certificado de un relé, la Web Admin sigue disponible y muestra el motivo, y no se firma nada. Si los relés solo son inaccesibles al inicio, Keep se reinicia para volver a intentarlo.
 
-No hay una nueva migración de la bóveda; los miembros con 0.10.0 o posterior siguen firmando juntos.
+No hay migración de la bóveda.
 
-Notas de la versión completas: [0.12.3](https://github.com/privkeyio/keep/releases/tag/v0.12.3), [0.13.0](https://github.com/privkeyio/keep/releases/tag/v0.13.0), [0.13.1](https://github.com/privkeyio/keep/releases/tag/v0.13.1), [0.13.2](https://github.com/privkeyio/keep/releases/tag/v0.13.2), [0.13.3](https://github.com/privkeyio/keep/releases/tag/v0.13.3), [0.14.0](https://github.com/privkeyio/keep/releases/tag/v0.14.0), [0.14.1](https://github.com/privkeyio/keep/releases/tag/v0.14.1)`,
-    de_DE: `Aktualisiert Keep auf 0.14.1.
+Notas de la versión completas: [0.15.0](https://github.com/privkeyio/keep/releases/tag/v0.15.0)`,
+    de_DE: `Aktualisiert Keep auf 0.15.0.
 
-**Sicherheit**
+**Neu**
 
-- Behebt einen Fehler bei FROST-Signatur-Nonces, der bei wiederholter Ausgabe einer Zufallsquelle den Schlüsselanteil offenlegen konnte.
-- Keep merkt sich den Zertifikatsschlüssel jedes Relays bei der ersten Verbindung und lehnt das Relay ab, wenn sich der Schlüssel ändert. Andere nutzbare Relays arbeiten weiter. StartOS kann einen gespeicherten Schlüssel nicht löschen; entfernen oder ersetzen Sie das abgelehnte Relay in Configure und passen Sie bei geänderten FROST-Relays auch die anderen Gruppenmitglieder an.
-- Ein unterbrochener Widerruf eines NIP-46-Clients stellt dessen Berechtigungen beim nächsten Start nicht mehr her. FROST-Signaturberechtigungen werden nach einer Signaturrunde erneut geprüft.
-- Verschärft die Prüfung von Relay-URLs und ergänzt Sicherheitsheader für die Web Admin.
+- Eine Aktion **Bitcoin-Ausgaberichtlinie** lässt diesen Mitunterzeichner Key-Path-Ausgaben der Bitcoin Ihrer Gruppe ohne Rückfrage genehmigen, an Adressen Ihrer Liste und innerhalb von Grenzen pro Ausgabe, für Gebühren und pro 24 Stunden. Damit kann dieser Server der zweite Unterzeichner einer Wallet von Bitcoin Knots oder Core sein, die über den neuen Befehl \`keep signer\` ausgibt. Sie ist standardmäßig aus und lehnt damit jede solche Ausgabe ab, und der Notschalter gilt weiterhin.
 
 **Änderungen**
 
-- Eine Signaturrunde bleibt offen, während der Besitzer eines anderen Mitglieds auf seinem Telefon entscheidet.
-- Ein beim Start unerreichbares Relay wird im Hintergrund erneut geprüft, statt den Dienst anzuhalten, wenn andere nutzbare Relays verfügbar sind. Mit einem konfigurierten Schlüsselanteil benötigt der Start weiterhin ein nutzbares Relay in jeder der beiden Listen für FROST und Bunker. Eine unlesbare Datei mit Zertifikatsschlüsseln verhindert den Start ebenfalls. Wenn sich die Web Admin nicht öffnet, prüfen Sie die Dienstprotokolle in StartOS.
-- NIP-46-Anfragen verschiedener Clients können gleichzeitig bearbeitet werden.
+- Kann der Mitunterzeichner wegen des Zertifikatsschlüssels eines Relays nicht starten, bleibt die Web Admin erreichbar und zeigt den Grund, und es wird nichts signiert. Sind die Relays beim Start nur nicht erreichbar, startet Keep neu, um es erneut zu versuchen.
 
-Keine neue Tresormigration; Mitglieder ab 0.10.0 signieren weiterhin gemeinsam.
+Keine Tresormigration.
 
-Vollständige Versionshinweise: [0.12.3](https://github.com/privkeyio/keep/releases/tag/v0.12.3), [0.13.0](https://github.com/privkeyio/keep/releases/tag/v0.13.0), [0.13.1](https://github.com/privkeyio/keep/releases/tag/v0.13.1), [0.13.2](https://github.com/privkeyio/keep/releases/tag/v0.13.2), [0.13.3](https://github.com/privkeyio/keep/releases/tag/v0.13.3), [0.14.0](https://github.com/privkeyio/keep/releases/tag/v0.14.0), [0.14.1](https://github.com/privkeyio/keep/releases/tag/v0.14.1)`,
-    pl_PL: `Aktualizuje Keep do 0.14.1.
+Vollständige Versionshinweise: [0.15.0](https://github.com/privkeyio/keep/releases/tag/v0.15.0)`,
+    pl_PL: `Aktualizuje Keep do 0.15.0.
 
-**Bezpieczeństwo**
+**Nowości**
 
-- Naprawia błąd nonce podpisów FROST, który mógł ujawnić udział klucza, gdy źródło losowości powtarzało wynik.
-- Keep zapamiętuje klucz certyfikatu każdego przekaźnika przy pierwszym połączeniu i odrzuca przekaźnik, jeśli klucz się zmieni. Pozostałe użyteczne przekaźniki działają dalej. StartOS nie może usunąć zapamiętanego klucza; usuń lub zastąp odrzucony przekaźnik w Configure, a przy zmianie przekaźników FROST zaktualizuj także pozostałych członków grupy.
-- Przerwane unieważnienie klienta NIP-46 nie przywraca już jego uprawnień przy następnym uruchomieniu. Uprawnienia do podpisywania FROST są ponownie sprawdzane po rundzie podpisu.
-- Zaostrza sprawdzanie adresów URL przekaźników i dodaje nagłówki bezpieczeństwa do Web Admin.
+- Akcja **Zasady wydatków Bitcoin** pozwala temu współsygnatariuszowi zatwierdzać bez pytania wydatki ścieżką klucza z bitcoinów twojej grupy, na adresy z twojej listy i w limitach na wydatek, opłatę i 24 godziny. Dzięki niej ten serwer może być drugim sygnatariuszem portfela Bitcoin Knots lub Core, który wydaje przez nowe polecenie \`keep signer\`. Domyślnie jest wyłączona, co odrzuca każdy taki wydatek, a wyłącznik awaryjny nadal obowiązuje.
 
 **Zmiany**
 
-- Runda podpisu pozostaje otwarta, gdy właściciel innego członka decyduje na swoim telefonie.
-- Przekaźnik niedostępny przy starcie jest ponownie sprawdzany w tle zamiast zatrzymywać usługę, jeśli pozostają inne użyteczne przekaźniki. Gdy skonfigurowano udział klucza, start nadal wymaga użytecznego przekaźnika na każdej z list FROST i bunker. Nieczytelny plik kluczy certyfikatów również uniemożliwia start. Jeśli Web Admin się nie otwiera, sprawdź dzienniki usługi w StartOS.
-- Żądania NIP-46 od różnych klientów mogą być obsługiwane jednocześnie.
+- Gdy współsygnatariusz nie może wystartować z powodu klucza certyfikatu przekaźnika, Web Admin pozostaje dostępny i pokazuje przyczynę, a nic nie jest podpisywane. Gdy przekaźniki są przy starcie jedynie niedostępne, Keep uruchamia się ponownie, aby spróbować jeszcze raz.
 
-Brak nowej migracji sejfu; członkowie z 0.10.0 lub nowszą nadal podpisują razem.
+Brak migracji sejfu.
 
-Pełne informacje o wydaniu: [0.12.3](https://github.com/privkeyio/keep/releases/tag/v0.12.3), [0.13.0](https://github.com/privkeyio/keep/releases/tag/v0.13.0), [0.13.1](https://github.com/privkeyio/keep/releases/tag/v0.13.1), [0.13.2](https://github.com/privkeyio/keep/releases/tag/v0.13.2), [0.13.3](https://github.com/privkeyio/keep/releases/tag/v0.13.3), [0.14.0](https://github.com/privkeyio/keep/releases/tag/v0.14.0), [0.14.1](https://github.com/privkeyio/keep/releases/tag/v0.14.1)`,
-    fr_FR: `Met à jour Keep vers 0.14.1.
+Pełne informacje o wydaniu: [0.15.0](https://github.com/privkeyio/keep/releases/tag/v0.15.0)`,
+    fr_FR: `Met à jour Keep vers 0.15.0.
 
-**Sécurité**
+**Nouveautés**
 
-- Corrige une faille des nonces de signature FROST qui pouvait exposer la part de clé si une source d'aléa répétait sa sortie.
-- Keep mémorise la clé du certificat de chaque relais à la première connexion et refuse ce relais si la clé change. Les autres relais utilisables continuent de fonctionner. StartOS ne peut pas effacer une clé mémorisée ; supprimez ou remplacez le relais refusé dans Configure et mettez aussi à jour les autres membres du groupe si vous changez les relais FROST.
-- Une révocation interrompue d'un client NIP-46 ne rétablit plus ses autorisations au démarrage suivant. Les autorisations de signature FROST sont revérifiées après une ronde de signature.
-- Renforce la validation des URL des relais et ajoute des en-têtes de sécurité à la Web Admin.
+- Une action **Politique de dépense Bitcoin** permet à ce co-signataire d'approuver sans demander des dépenses par chemin de clé des bitcoins de votre groupe, vers des adresses de votre liste et dans des limites par dépense, de frais et sur 24 heures. Ce serveur peut ainsi être le second signataire d'un portefeuille Bitcoin Knots ou Core qui dépense via la nouvelle commande \`keep signer\`. Elle est désactivée par défaut, ce qui refuse toute dépense de ce type, et le coupe-circuit s'applique toujours.
 
 **Changements**
 
-- Une ronde de signature reste ouverte pendant que le propriétaire d'un autre membre décide sur son téléphone.
-- Un relais inaccessible au démarrage est revérifié en arrière-plan au lieu d'arrêter le service si d'autres relais utilisables restent disponibles. Avec une part de clé configurée, le démarrage nécessite toujours un relais utilisable dans chacune des listes FROST et bunker. Un fichier de clés de certificats illisible empêche aussi le démarrage. Si la Web Admin ne s'ouvre pas, consultez les journaux du service dans StartOS.
-- Les requêtes NIP-46 de différents clients peuvent être traitées simultanément.
+- Si le co-signataire ne peut pas démarrer à cause de la clé de certificat d'un relais, la Web Admin reste disponible et en indique la raison, et rien n'est signé. Si les relais sont seulement injoignables au démarrage, Keep redémarre pour réessayer.
 
-Aucune nouvelle migration du coffre ; les membres en 0.10.0 ou ultérieure signent toujours ensemble.
+Aucune migration du coffre.
 
-Notes de version complètes : [0.12.3](https://github.com/privkeyio/keep/releases/tag/v0.12.3), [0.13.0](https://github.com/privkeyio/keep/releases/tag/v0.13.0), [0.13.1](https://github.com/privkeyio/keep/releases/tag/v0.13.1), [0.13.2](https://github.com/privkeyio/keep/releases/tag/v0.13.2), [0.13.3](https://github.com/privkeyio/keep/releases/tag/v0.13.3), [0.14.0](https://github.com/privkeyio/keep/releases/tag/v0.14.0), [0.14.1](https://github.com/privkeyio/keep/releases/tag/v0.14.1)`,
+Notes de version complètes : [0.15.0](https://github.com/privkeyio/keep/releases/tag/v0.15.0)`,
   },
   migrations: {
     up: async ({ effects }) => {},

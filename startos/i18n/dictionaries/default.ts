@@ -6,6 +6,8 @@ const dict = {
   'Web Admin': 1,
   'The Keep admin UI is ready': 2,
   'The Keep admin UI is not responding': 3,
+  'Co-signer startup': 44,
+  'Check the Keep Web Admin for the startup error.': 45,
 
   // interfaces.ts
   'Import your FROST share, view the bunker connection, and watch signing activity': 4,
@@ -20,7 +22,6 @@ const dict = {
   'Group (npub)': 11,
   'Optional: the FROST group to co-sign for. Leave blank to auto-detect from the imported share.': 12,
   'Configuration saved': 13,
-  'The service is restarting with the new settings.': 14,
   'Must be a wss:// relay URL with no spaces, e.g. wss://relay.example.com': 22,
 
   // actions/setWebAdminPassword.ts
@@ -34,6 +35,27 @@ const dict = {
 
   // init/watchCredentials.ts
   'Set your Keep Web Admin password, then sign in.': 21,
+
+  // actions/keySpendPolicy.ts
+  'Allowed Addresses': 24,
+  "The Bitcoin addresses a spend may pay. Every output must pay one of these or the group's own change.": 25,
+  'Must be a Bitcoin address': 26,
+  'Most Per Spend': 27,
+  'The most one spend may send out of the group, payments plus fee.': 28,
+  'Most Fee Per Spend': 29,
+  'The most one spend may pay in fees. Size it as a real network fee, since within one spend it is the only bound on what is burned.': 30,
+  'Most Per 24 Hours': 31,
+  'The most the spends this co-signer approves may send out over any rolling 24 hours. It is held in memory and starts empty whenever Keep restarts.': 32,
+  'Wallet Descriptor': 33,
+  "Copy the descriptor value after External (receive) in the Keep CLI's wallet show output. It must belong to the group Keep is serving. Recognized change does not count toward the limits.": 34,
+  'Must be a public tr(xpub.../0/*) descriptor': 35,
+  'Unattended Bitcoin Spends': 37,
+  "Whether this co-signer approves key-path spends of the group's Bitcoin without asking, within the limits you set. Off refuses every such spend.": 38,
+  Off: 39,
+  'On, within limits': 40,
+  'Bitcoin Spending Policy': 41,
+  'Let this co-signer approve Bitcoin spends of the group without asking, to listed addresses and within limits': 42,
+  "Anyone holding enough of the group's other shares can spend up to these limits without you. The 24-hour total starts again whenever Keep restarts. With co-signing turned off in the Web Admin, every spend is still refused.": 43,
 } as const
 
 /**

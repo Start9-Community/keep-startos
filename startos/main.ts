@@ -6,6 +6,7 @@ import { defaultRelays, uiPort } from './utils'
 export const main = sdk.setupMain(async ({ effects }) => {
   console.info(i18n('Starting Keep co-signer'))
 
+  // Saving unchanged settings preserves the active spending window.
   const store = await storeJson.read().const(effects)
   if (!store) throw new Error('no store.json')
 
@@ -39,6 +40,15 @@ export const main = sdk.setupMain(async ({ effects }) => {
   if (store.webAuthToken) env.KEEP_WEB_AUTH_TOKEN = store.webAuthToken
   // Optional explicit group; otherwise keep-web auto-resolves from the share.
   if (store.frostGroup) env.KEEP_FROST_GROUP = store.frostGroup
+  if (store.keySpend) {
+    env.KEEP_FROST_KEY_SPEND_TO = store.keySpend.to.join(',')
+    env.KEEP_FROST_KEY_SPEND_MAX_SATS = String(store.keySpend.maxSats)
+    env.KEEP_FROST_KEY_SPEND_MAX_FEE_SATS = String(store.keySpend.maxFeeSats)
+    env.KEEP_FROST_KEY_SPEND_MAX_DAILY_SATS = String(
+      store.keySpend.maxDailySats,
+    )
+    env.KEEP_FROST_KEY_SPEND_CHANGE_DESCRIPTOR = store.keySpend.changeDescriptor
+  }
 
   const subcontainer = sdk.SubContainer.of(
     effects,
@@ -52,17 +62,40 @@ export const main = sdk.setupMain(async ({ effects }) => {
     'keep-cosigner',
   )
 
-  return sdk.Daemons.of(effects).addDaemon('primary', {
-    subcontainer,
-    exec: { command: ['/app/keep-web'], env },
-    ready: {
-      display: i18n('Web Admin'),
-      fn: () =>
-        sdk.healthCheck.checkPortListening(effects, uiPort, {
-          successMessage: i18n('The Keep admin UI is ready'),
-          errorMessage: i18n('The Keep admin UI is not responding'),
-        }),
-    },
-    requires: [],
-  })
+  return sdk.Daemons.of(effects)
+    .addDaemon('primary', {
+      subcontainer,
+      exec: { command: ['/app/keep-web'], env },
+      ready: {
+        display: i18n('Web Admin'),
+        fn: () =>
+          sdk.healthCheck.checkPortListening(effects, uiPort, {
+            successMessage: i18n('The Keep admin UI is ready'),
+            errorMessage: i18n('The Keep admin UI is not responding'),
+          }),
+      },
+      requires: [],
+    })
+    .addHealthCheck('cosigner-startup', {
+      ready: {
+        display: i18n('Co-signer startup'),
+        fn: async () => {
+          const response = await fetch(
+            `http://127.0.0.1:${uiPort}/api/health`,
+            {
+              signal: AbortSignal.timeout(1000),
+            },
+          ).catch(() => null)
+          return response?.ok
+            ? { result: 'success', message: null }
+            : {
+                result: 'failure',
+                message: i18n(
+                  'Check the Keep Web Admin for the startup error.',
+                ),
+              }
+        },
+      },
+      requires: ['primary'],
+    })
 })
