@@ -80,14 +80,19 @@ export const main = sdk.setupMain(async ({ effects }) => {
       ready: {
         display: i18n('Co-signer startup'),
         fn: async () => {
-          const response = await fetch(`http://127.0.0.1:${uiPort}/api/health`, {
-            signal: AbortSignal.timeout(1000),
-          }).catch(() => null)
+          const response = await fetch(
+            `http://127.0.0.1:${uiPort}/api/health`,
+            {
+              signal: AbortSignal.timeout(1000),
+            },
+          ).catch(() => null)
           return response?.ok
             ? { result: 'success', message: null }
             : {
                 result: 'failure',
-                message: i18n('Check the Keep Web Admin for the startup error.'),
+                message: i18n(
+                  'Check the Keep Web Admin for the startup error.',
+                ),
               }
         },
       },

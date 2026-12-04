@@ -173,7 +173,7 @@ export default {
     31: 'Maximum sur 24 heures',
     32: 'Le maximum que les dépenses approuvées par ce co-signataire peuvent envoyer hors du groupe sur toute période glissante de 24 heures. Il est gardé en mémoire et repart de zéro à chaque redémarrage de Keep.',
     33: 'Descripteur de portefeuille',
-    34: "Copiez uniquement le descripteur qui suit External (receive) dans la sortie de wallet show de la CLI Keep. Il doit appartenir au groupe servi par Keep. La monnaie rendue reconnue ne compte pas dans les limites.",
+    34: 'Copiez uniquement le descripteur qui suit External (receive) dans la sortie de wallet show de la CLI Keep. Il doit appartenir au groupe servi par Keep. La monnaie rendue reconnue ne compte pas dans les limites.',
     35: 'Doit être un descripteur public tr(xpub.../0/*)',
     37: 'Dépenses Bitcoin sans surveillance',
     38: 'Si ce co-signataire approuve sans demander les dépenses par chemin de clé des bitcoins du groupe, dans les limites que vous fixez. Désactivé refuse toute dépense de ce type.',
