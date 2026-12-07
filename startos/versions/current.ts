@@ -1,73 +1,48 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
 
 export const current = VersionInfo.of({
-  version: '0.15.0:0',
+  version: '0.15.1:0',
   releaseNotes: {
-    en_US: `Updated Keep to 0.15.0.
+    en_US: `Updated Keep to 0.15.1.
 
-**New**
-
-- A **Bitcoin Spending Policy** action lets this co-signer approve key-path spends of your group's Bitcoin without asking, to addresses you list and within per-spend, fee and 24-hour limits. With it, this server can be the second signer for a Bitcoin Knots or Core wallet that spends through the new \`keep signer\` command. It is off by default, which refuses every such spend, and the kill switch still applies.
-
-**Changes**
-
-- When the co-signer cannot start because of a relay certificate pin, the Web Admin stays up and shows why, and nothing signs. When the relays are only unreachable at startup, Keep restarts to try again.
+- The Web Admin can check, trust and clear a relay's certificate pin without shell access. Confirm the new key out of band before trusting it.
+- New installs use \`wss://bucket.coracle.social\` and \`wss://nos.lol\`. Existing installs keep their relays. If you use only the old default and want a backup, add \`wss://nos.lol\` to **Bunker Relays** and **FROST Relays** in **Configure**. For failover, a signing quorum must be reachable on the backup FROST relay. Update your Nostr clients with the bunker connection string that lists both relays.
 
 No vault migration.
 
-Full release notes: [0.15.0](https://github.com/privkeyio/keep/releases/tag/v0.15.0)`,
-    es_ES: `Actualiza Keep a 0.15.0.
+Full release notes: [0.15.1](https://github.com/privkeyio/keep/releases/tag/v0.15.1)`,
+    es_ES: `Actualiza Keep a 0.15.1.
 
-**Novedades**
-
-- Una acción **Política de gasto de Bitcoin** permite que este firmante conjunto apruebe sin preguntar gastos por ruta de clave de los bitcoins de tu grupo, a direcciones de tu lista y dentro de límites por gasto, de comisión y de 24 horas. Con ella, este servidor puede ser el segundo firmante de una cartera de Bitcoin Knots o Core que gasta mediante el nuevo comando \`keep signer\`. Viene desactivada, lo que rechaza todos esos gastos, y el interruptor de emergencia sigue aplicándose.
-
-**Cambios**
-
-- Si el firmante conjunto no puede iniciarse por la clave de certificado de un relé, la Web Admin sigue disponible y muestra el motivo, y no se firma nada. Si los relés solo son inaccesibles al inicio, Keep se reinicia para volver a intentarlo.
+- La Web Admin puede comprobar, aceptar y borrar la clave de certificado fijada de un relé sin acceso a la terminal. Confirma la nueva clave por otro canal antes de aceptarla.
+- Las instalaciones nuevas usan \`wss://bucket.coracle.social\` y \`wss://nos.lol\`. Las instalaciones existentes conservan sus relés. Si solo usas el relé predeterminado anterior y quieres uno de respaldo, añade \`wss://nos.lol\` a **Relés del bunker** y **Relés FROST** en **Configurar**. Para seguir firmando si falla un relé, el cuórum de firma debe ser accesible en el relé FROST de respaldo. Actualiza tus clientes Nostr con la cadena de conexión del bunker que incluye ambos relés.
 
 No hay migración de la bóveda.
 
-Notas de la versión completas: [0.15.0](https://github.com/privkeyio/keep/releases/tag/v0.15.0)`,
-    de_DE: `Aktualisiert Keep auf 0.15.0.
+Notas de la versión completas: [0.15.1](https://github.com/privkeyio/keep/releases/tag/v0.15.1)`,
+    de_DE: `Aktualisiert Keep auf 0.15.1.
 
-**Neu**
-
-- Eine Aktion **Bitcoin-Ausgaberichtlinie** lässt diesen Mitunterzeichner Key-Path-Ausgaben der Bitcoin Ihrer Gruppe ohne Rückfrage genehmigen, an Adressen Ihrer Liste und innerhalb von Grenzen pro Ausgabe, für Gebühren und pro 24 Stunden. Damit kann dieser Server der zweite Unterzeichner einer Wallet von Bitcoin Knots oder Core sein, die über den neuen Befehl \`keep signer\` ausgibt. Sie ist standardmäßig aus und lehnt damit jede solche Ausgabe ab, und der Notschalter gilt weiterhin.
-
-**Änderungen**
-
-- Kann der Mitunterzeichner wegen des Zertifikatsschlüssels eines Relays nicht starten, bleibt die Web Admin erreichbar und zeigt den Grund, und es wird nichts signiert. Sind die Relays beim Start nur nicht erreichbar, startet Keep neu, um es erneut zu versuchen.
+- Die Web Admin kann den gespeicherten Zertifikatsschlüssel eines Relays ohne Shell-Zugriff prüfen, als vertrauenswürdig übernehmen und löschen. Bestätigen Sie den neuen Schlüssel auf einem anderen Weg, bevor Sie ihm vertrauen.
+- Neue Installationen verwenden \`wss://bucket.coracle.social\` und \`wss://nos.lol\`. Bestehende Installationen behalten ihre Relays. Wenn Sie nur das bisherige Standard-Relay verwenden und ein Ersatz-Relay möchten, fügen Sie \`wss://nos.lol\` unter **Konfigurieren** zu **Bunker-Relays** und **FROST-Relays** hinzu. Damit Sie beim Ausfall eines Relays weiter signieren können, muss ein Quorum über das FROST-Ersatz-Relay erreichbar sein. Aktualisieren Sie Ihre Nostr-Clients mit der Bunker-Verbindungszeichenfolge, die beide Relays enthält.
 
 Keine Tresormigration.
 
-Vollständige Versionshinweise: [0.15.0](https://github.com/privkeyio/keep/releases/tag/v0.15.0)`,
-    pl_PL: `Aktualizuje Keep do 0.15.0.
+Vollständige Versionshinweise: [0.15.1](https://github.com/privkeyio/keep/releases/tag/v0.15.1)`,
+    pl_PL: `Aktualizuje Keep do 0.15.1.
 
-**Nowości**
-
-- Akcja **Zasady wydatków Bitcoin** pozwala temu współsygnatariuszowi zatwierdzać bez pytania wydatki ścieżką klucza z bitcoinów twojej grupy, na adresy z twojej listy i w limitach na wydatek, opłatę i 24 godziny. Dzięki niej ten serwer może być drugim sygnatariuszem portfela Bitcoin Knots lub Core, który wydaje przez nowe polecenie \`keep signer\`. Domyślnie jest wyłączona, co odrzuca każdy taki wydatek, a wyłącznik awaryjny nadal obowiązuje.
-
-**Zmiany**
-
-- Gdy współsygnatariusz nie może wystartować z powodu klucza certyfikatu przekaźnika, Web Admin pozostaje dostępny i pokazuje przyczynę, a nic nie jest podpisywane. Gdy przekaźniki są przy starcie jedynie niedostępne, Keep uruchamia się ponownie, aby spróbować jeszcze raz.
+- Web Admin pozwala sprawdzić, zaakceptować i wyczyścić zapamiętany klucz certyfikatu przekaźnika bez dostępu do powłoki. Przed zaakceptowaniem potwierdź nowy klucz innym kanałem.
+- Nowe instalacje używają \`wss://bucket.coracle.social\` i \`wss://nos.lol\`. Istniejące instalacje zachowują swoje przekaźniki. Jeśli używasz tylko dotychczasowego domyślnego przekaźnika i chcesz mieć zapasowy, dodaj \`wss://nos.lol\` do list **Przekaźniki bunkra** i **Przekaźniki FROST** w akcji **Konfiguruj**. Po awarii jednego przekaźnika musi dać się osiągnąć próg podpisu za pośrednictwem zapasowego przekaźnika FROST. Zaktualizuj klientów Nostr, używając adresu bunkra zawierającego oba przekaźniki.
 
 Brak migracji sejfu.
 
-Pełne informacje o wydaniu: [0.15.0](https://github.com/privkeyio/keep/releases/tag/v0.15.0)`,
-    fr_FR: `Met à jour Keep vers 0.15.0.
+Pełne informacje o wydaniu: [0.15.1](https://github.com/privkeyio/keep/releases/tag/v0.15.1)`,
+    fr_FR: `Met à jour Keep vers 0.15.1.
 
-**Nouveautés**
-
-- Une action **Politique de dépense Bitcoin** permet à ce co-signataire d'approuver sans demander des dépenses par chemin de clé des bitcoins de votre groupe, vers des adresses de votre liste et dans des limites par dépense, de frais et sur 24 heures. Ce serveur peut ainsi être le second signataire d'un portefeuille Bitcoin Knots ou Core qui dépense via la nouvelle commande \`keep signer\`. Elle est désactivée par défaut, ce qui refuse toute dépense de ce type, et le coupe-circuit s'applique toujours.
-
-**Changements**
-
-- Si le co-signataire ne peut pas démarrer à cause de la clé de certificat d'un relais, la Web Admin reste disponible et en indique la raison, et rien n'est signé. Si les relais sont seulement injoignables au démarrage, Keep redémarre pour réessayer.
+- La Web Admin permet de vérifier, d'approuver et d'effacer la clé de certificat mémorisée d'un relais sans accès shell. Confirmez la nouvelle clé par un autre canal avant de l'approuver.
+- Les nouvelles installations utilisent \`wss://bucket.coracle.social\` et \`wss://nos.lol\`. Les installations existantes conservent leurs relais. Si vous n'utilisez que l'ancien relais par défaut et souhaitez un relais de secours, ajoutez \`wss://nos.lol\` à **Relais bunker** et **Relais FROST** dans **Configurer**. Pour continuer à signer si un relais devient indisponible, un quorum de signature doit être joignable sur le relais FROST de secours. Mettez à jour vos clients Nostr avec la chaîne de connexion du bunker qui contient les deux relais.
 
 Aucune migration du coffre.
 
-Notes de version complètes : [0.15.0](https://github.com/privkeyio/keep/releases/tag/v0.15.0)`,
+Notes de version complètes : [0.15.1](https://github.com/privkeyio/keep/releases/tag/v0.15.1)`,
   },
   migrations: {
     up: async ({ effects }) => {},

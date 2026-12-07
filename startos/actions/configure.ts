@@ -40,7 +40,7 @@ const inputSpec = InputSpec.of({
       {
         name: i18n('FROST Relays'),
         description: i18n(
-          'Relays used to coordinate FROST signing rounds with your other devices. These must match the relays your other share-holders use. At least one is required.',
+          'Relays used to coordinate FROST signing rounds. Keep can only sign with peers that share a reachable relay. At least one relay is required.',
         ),
         default: defaultRelays,
         minLength: 1,

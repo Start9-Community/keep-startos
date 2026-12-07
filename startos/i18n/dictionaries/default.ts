@@ -18,7 +18,7 @@ const dict = {
   'Bunker Relays': 7,
   'Relays used for the NIP-46 bunker (where Nostr clients reach this signer). At least one is required.': 8,
   'FROST Relays': 9,
-  'Relays used to coordinate FROST signing rounds with your other devices. These must match the relays your other share-holders use. At least one is required.': 10,
+  'Relays used to coordinate FROST signing rounds. Keep can only sign with peers that share a reachable relay. At least one relay is required.': 10,
   'Group (npub)': 11,
   'Optional: the FROST group to co-sign for. Leave blank to auto-detect from the imported share.': 12,
   'Configuration saved': 13,
